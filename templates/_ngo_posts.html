@@ -1,0 +1,20 @@
+{# Table of NGO needs and events. Needs: rows #}
+<table>
+    <tr><th>Type</th><th>What</th><th>NGO</th><th class="num">People</th><th>When</th><th>Place</th>{% if user.role != 'restaurant' %}<th>Action</th>{% endif %}</tr>
+    {% for p in rows %}
+    <tr>
+        <td><span class="pill {% if p.kind == 'need' %}warn{% endif %}">{{ '🍲 Need' if p.kind == 'need' else '📅 Event' }}</span></td>
+        <td><b>{{ p.title }}</b>{% if p.details %}<small class="by">{{ p.details }}</small>{% endif %}</td>
+        <td>{{ p.ngo_name }}<small class="by">{{ p.city or '' }}{% if p.contact %} · 📞 {{ p.contact }}{% endif %}</small></td>
+        <td class="num">{{ p.people or '' }}</td>
+        <td>{{ 'Before ' if p.kind == 'need' else '' }}{{ p.post_time.strftime('%d-%m-%Y %I:%M %p') }}
+            {% if now and p.post_time <= now %}<span class="pill off">Over</span>{% endif %}</td>
+        <td>{{ p.place }}</td>
+        {% if user.role != 'restaurant' %}
+        <td class="actions"><form method="post" action="{{ url_for('close_ngo_post', ngo_post_id=p.ngo_post_id) }}"><button type="submit" class="delete">Remove</button></form></td>
+        {% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">Nothing posted right now.</td></tr>
+    {% endfor %}
+</table>

@@ -1,0 +1,104 @@
+/* ===== Login page: a film made in Blender (static/film.js) and a glass sign-in panel ===== */
+/* --a: glow of the section, --tint: light colour for the button and the edges */
+:root{color-scheme:dark;--a:#ff6b93;--tint:#ffd3b0;--night:#060608;--ink:#f6f4f1;--soft:#b9b6b8;--hair:#ffffff24;--round:28px}
+:root[data-role=admin]{--a:#8f86ff;--tint:#cfe0ff}
+:root[data-role=ngo]{--a:#3fd98a;--tint:#d6f7cf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--night);color:var(--ink);font:400 16px/1.5 Urbanist,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(50% 45% at 30% 100%,color-mix(in srgb,var(--a) 34%,transparent),transparent 70%);transition:background .9s;pointer-events:none}
+
+/* the film lies in a frame with round corners */
+.stage{position:fixed;inset:14px;border-radius:var(--round);overflow:hidden;background:#08080b 37% 50%/cover no-repeat;isolation:isolate}
+.stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(0deg,#060608f2,#06060800 42%),linear-gradient(270deg,#060608c7,#06060800 48%),linear-gradient(180deg,#06060899,#06060800 20%)}
+.stage::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(120deg,var(--tint),#ffffff14 28%,#ffffff0d 70%,var(--a));
+ -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
+#scene.on{opacity:1}
+
+main{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:32px;padding:42px 50px}
+header{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.top{display:flex;align-items:center;gap:14px}
+h1{margin:0;font-size:22px;line-height:1;font-weight:600;letter-spacing:-.01em}
+h1 a{color:inherit;text-decoration:none}
+#snd{height:36px;padding:0 15px;border-radius:99px;border:1px solid var(--hair);background:#0c0c1099;color:var(--ink);font:500 14px Urbanist,"Segoe UI",system-ui,sans-serif;cursor:pointer;transition:border-color .3s}
+#snd:hover{border-color:var(--tint)}
+.quote{margin:0;font-size:clamp(40px,min(5.2vw,10vh),88px);line-height:.98;font-weight:300;letter-spacing:-.035em;max-width:11.5em}
+.quote span{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.06em}
+.quote b{display:block;font-weight:inherit;animation:up 1.1s cubic-bezier(.16,1,.3,1) both}
+.quote span+span b{animation-delay:.14s;background:linear-gradient(100deg,var(--ink) 8%,var(--tint) 45%,var(--a) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes up{from{transform:translateY(105%)}}
+#tip{margin:16px 0 0;color:var(--ink);font-size:17px}
+/* the same words stand in the picture: show them as text only when the picture cannot move */
+.live .quote{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.live main{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.live main.held{cursor:grabbing}
+.live .side{cursor:auto}
+/* round sign that follows the mouse over the picture */
+.hand{position:fixed;z-index:3;left:-48px;top:-48px;width:96px;height:96px;border-radius:50%;display:none;place-items:center;pointer-events:none;color:#0c0c10;background:linear-gradient(135deg,#fff,var(--tint));font-weight:600;font-size:16px;opacity:0}
+@media(hover:hover) and (min-width:901px){.live~.hand,.live .hand{display:grid}}
+
+.side{align-self:center}
+.side{perspective:1100px}
+.sign{will-change:transform;position:relative;padding:28px 26px 26px;border-radius:26px;background:linear-gradient(160deg,#1b1b21c4,#0b0b0fdb);
+ box-shadow:0 40px 90px -30px #000}
+.sign::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:radial-gradient(220px 220px at var(--mx,80%) var(--my,0%),var(--tint),transparent 75%),#ffffff1c;
+ -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.sign.no{animation:no .4s}
+@keyframes no{25%{translate:-9px 0}50%{translate:8px 0}75%{translate:-5px 0}}
+h2 span{display:inline-block;white-space:pre}
+h2{margin:0 0 6px;font-size:30px;line-height:1.1;font-weight:400;letter-spacing:-.02em}
+.text{margin:0 0 20px;color:var(--soft);line-height:1.4;font-size:16px;min-height:2.8em}
+.why{margin:18px 26px 0;color:var(--soft);font-size:15px;line-height:1.45;text-wrap:balance}
+
+/* one long pill, the light part slides to the chosen section */
+fieldset{position:relative;border:0;margin:0 0 20px;padding:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:99px;background:#ffffff12}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:99px;background:linear-gradient(100deg,#fff,var(--tint));transition:transform .6s cubic-bezier(.16,1,.3,1)}
+:root[data-role=restaurant] fieldset::before{transform:translateX(100%)}
+:root[data-role=ngo] fieldset::before{transform:translateX(200%)}
+fieldset label{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;height:44px;border-radius:99px;font-weight:600;font-size:14px;cursor:pointer;transition:color .3s}
+fieldset svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+fieldset label:has(:checked){color:#0c0c10}
+fieldset label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+
+.f{margin-bottom:14px}
+.f>label{display:block;font-weight:500;margin-bottom:7px;font-size:15px}
+.box{position:relative}
+.box input{width:100%;height:52px;padding:0 18px;border-radius:16px;border:1px solid #ffffff40;background:#05050899;color:#fff;font:inherit;outline:0;transition:border-color .25s,box-shadow .25s}
+.box input:focus{border-color:var(--tint);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 28%,transparent)}
+#pass{padding-right:80px}
+#eye{position:absolute;right:4px;top:4px;height:44px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--tint);font:600 15px Urbanist,"Segoe UI",system-ui,sans-serif;cursor:pointer}
+.caps{margin:6px 0 0;font-size:14px;color:#ffd27a}
+.message{margin:0 0 16px;padding:11px 16px;border-radius:16px;font-weight:500;line-height:1.35;background:#6b1424;color:#ffe9e4}
+.message.success{background:#0d5a40;color:#e2ffef}
+.go{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:20px;border:0;border-radius:99px;background:linear-gradient(100deg,#fff,var(--tint) 75%);color:#0c0c10;font:600 18px Urbanist,"Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 14px 44px -16px var(--a);transition:box-shadow .4s}
+.go:hover{box-shadow:0 16px 54px -8px var(--a)}
+.go i{position:absolute;right:7px;width:42px;height:42px;border-radius:50%;background:#0c0c10;display:grid;place-items:center;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.go:hover i{transform:translateX(-4px)}
+.go i svg{width:18px;height:18px;fill:none;stroke:var(--tint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.go[aria-busy=true]{opacity:.7}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:12px}
+.go:focus-visible,#snd:focus-visible{border-radius:99px}
+.note{text-align:center;margin:18px 0 0;font-size:15px;color:var(--soft)}
+.note a{color:var(--tint);font-weight:600}
+[hidden]{display:none!important}
+
+@media(max-width:900px){
+ .stage{position:absolute;inset:8px 8px auto;height:58vh;--round:22px}
+ .stage::before{background:linear-gradient(0deg,#060608f2,#06060800 50%),linear-gradient(180deg,#060608a6,#06060800 24%)}
+ main{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 30px;align-content:start}
+ header{height:calc(58vh + 8px);padding:26px 10px 30px}
+ .top{width:100%;justify-content:space-between}
+ .quote{font-size:clamp(26px,8.2vw,60px);letter-spacing:-.03em}
+ #tip{display:none}
+ .side{width:100%;max-width:460px;justify-self:center}
+ .sign{margin-top:-14px;padding:24px 18px}
+ .text{min-height:0}
+}
+@media(max-height:800px) and (min-width:901px){main{padding-block:32px}.sign{padding:22px 24px}.text{margin-bottom:14px;font-size:15px}fieldset{margin-bottom:14px}.f{margin-bottom:10px}.box input{height:46px}#eye{top:1px}.go{height:50px;margin-top:16px}.go i{width:38px;height:38px;right:6px}.why{margin-top:14px}.note{margin-top:12px}h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}

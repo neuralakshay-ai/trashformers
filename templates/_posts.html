@@ -1,0 +1,19 @@
+{# Table of extra food. Needs: posts #}
+{% set colours = {'available': '', 'claimed': 'warn'} %}
+<table>
+    <tr><th>Food</th><th class="num">Quantity</th><th>Collect before</th><th>Note</th><th>Status</th><th>Action</th></tr>
+    {% for p in posts %}
+    <tr>
+        <td><b>{{ p.item_name }}</b></td>
+        <td class="num t-green">{{ p.quantity|qty }} {{ p.unit }}</td>
+        <td>{{ p.collect_before.strftime('%d-%m-%Y %I:%M %p') }}</td>
+        <td>{{ p.note }}</td>
+        <td><span class="pill {{ colours.get(p.status, 'off') }}">{{ p.status|capitalize }}</span>
+            {% if p.status in ('claimed', 'collected') %}<small class="by">by {{ p.ngo_name or 'the admin' }}{% if p.ngo_contact %}, 📞 {{ p.ngo_contact }}{% endif %}
+            {% if p.status == 'claimed' and p.claim_until %}<br>until {{ p.claim_until.strftime('%I:%M %p') }}{% endif %}</small>{% endif %}</td>
+        <td class="actions">{% include "_post_buttons.html" %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">No extra food right now.</td></tr>
+    {% endfor %}
+</table>

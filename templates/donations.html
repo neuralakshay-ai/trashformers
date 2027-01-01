@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Donations{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Give back</div>
+        <h2>Donation Planning</h2>
+    </div>
+</div>
+
+<form method="get" class="box row">
+    <label>Show surplus for date <input type="date" name="date" required value="{{ plan_date }}"></label>
+    <button type="submit">Show</button>
+</form>
+
+<div class="box">
+    <h3><span class="dot"></span>Edible surplus on {{ plan_date }}</h3>
+    <table>
+        <tr>
+            <th>Item</th><th>Category</th><th class="num">Edible (kg)</th>
+            <th class="num">Already planned (kg)</th><th class="num">Remaining (kg)</th><th>Donate</th>
+        </tr>
+        {% for row in surplus_rows %}
+        <tr>
+            <td><b>{{ row.item_name }}</b></td>
+            <td><span class="pill">{{ row.category }}</span></td>
+            <td class="num">{{ row.edible }}</td>
+            <td class="num">{{ row.donated }}</td>
+            <td class="num t-green">{{ row.remaining }}</td>
+            <td>
+                {% if row.remaining <= 0 %}
+                <span class="pill">✓ Fully planned</span>
+                {% elif not ngos %}
+                <span class="pill warn">Add an NGO first</span>
+                {% else %}
+                <form method="post" class="row" style="flex-wrap: nowrap; gap: 8px">
+                    <input type="hidden" name="donation_date" value="{{ plan_date }}">
+                    <input type="hidden" name="item_name" value="{{ row.item_name }}">
+                    <input type="number" name="quantity" step="0.01" min="0.01" max="{{ row.remaining }}"
+                           value="{{ row.remaining }}" required aria-label="Quantity in kg" style="width: 100px; margin: 0">
+                    <select name="ngo_id" aria-label="NGO" style="width: 200px; margin: 0">
+                        {% for n in ngos %}<option value="{{ n.ngo_id }}">{{ n.name }}</option>{% endfor %}
+                    </select>
+                    <button type="submit">Plan</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No edible surplus on this date.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Planned donations</h3>
+    <table>
+        <tr><th>Date</th><th>NGO</th><th>Item</th><th class="num">Quantity (kg)</th></tr>
+        {% for row in history %}
+        <tr>
+            <td>{{ row.donation_date.strftime('%d-%m-%Y') }}</td>
+            <td><b>{{ row.ngo_name }}</b></td>
+            <td>{{ row.item_name }}</td>
+            <td class="num t-green">{{ row.quantity }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">No donations planned yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<form method="post" action="{{ url_for('add_ngo') }}" class="box">
+    <h3><span class="dot"></span>Add an NGO</h3>
+    <div class="row">
+        <label>Name <input type="text" name="name" maxlength="100" required></label>
+        <label>Contact <input type="text" name="contact" maxlength="20"></label>
+        <label>Address <input type="text" name="address" maxlength="200"></label>
+        <button type="submit">＋ Add NGO</button>
+    </div>
+</form>
+{% endblock %}

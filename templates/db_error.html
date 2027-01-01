@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Database Error{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Connection problem</div>
+        <h2>Cannot use the MySQL database</h2>
+    </div>
+</div>
+<div class="box">
+    <p>Please check these three things:</p>
+    <ol class="note">
+        <li>The MySQL server is running.</li>
+        <li>The user name and password in <b>config.py</b> are correct.</li>
+        <li>You have run <b>python setup_db.py</b> once.</li>
+    </ol>
+    <div class="message error">Details: {{ error }}</div>
+</div>
+{% endblock %}

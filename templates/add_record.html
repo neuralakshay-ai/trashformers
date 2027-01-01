@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} Record{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Daily entry</div>
+        <h2>{{ 'Edit' if editing else 'Add' }} Food Record</h2>
+    </div>
+    <a class="button ghost" href="{{ url_for('records') }}">☰ All records</a>
+</div>
+
+<form method="post" class="box">
+    <h3><span class="dot"></span>Food details</h3>
+    <div class="form-grid">
+        <label>Date
+            <input type="date" name="record_date" required value="{{ record.record_date if record else today }}">
+        </label>
+        <label>Food item
+            <input type="text" name="item_name" maxlength="100" required placeholder="e.g. Paneer Butter Masala" value="{{ record.item_name if record else '' }}">
+        </label>
+        <label>Category
+            <select name="category_id" required>
+                {% for c in categories %}
+                <option value="{{ c.category_id }}" {% if record and record.category_id|string == c.category_id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+    <h3><span class="dot"></span>Quantities</h3>
+    <div class="form-grid">
+        <label>Prepared (kg)
+            <input type="number" name="prepared_qty" step="0.01" min="0.01" required value="{{ record.prepared_qty if record else '' }}">
+        </label>
+        <label>Served (kg)
+            <input type="number" name="served_qty" step="0.01" min="0" required value="{{ record.served_qty if record else '' }}">
+        </label>
+        <label>Discarded (kg)
+            <input type="number" name="discarded_qty" step="0.01" min="0" value="{{ record.discarded_qty if record else '0' }}">
+        </label>
+    </div>
+    <div class="callout">🥡 Edible surplus = Prepared − Served − Discarded. It is calculated automatically.</div>
+    <button type="submit">✓ {{ 'Update' if editing else 'Save' }} record</button>
+</form>
+
+{% if not editing %}
+<form method="post" action="{{ url_for('add_category') }}" class="box">
+    <h3><span class="dot"></span>Add a new category</h3>
+    <div class="row">
+        <label>Category name <input type="text" name="name" maxlength="50" required></label>
+        <button type="submit">＋ Add category</button>
+    </div>
+</form>
+{% endif %}
+{% endblock %}

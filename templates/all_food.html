@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Extra Food{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">{{ ngo.city if ngo else 'All cities' }}</div>
+        <h2>{{ 'Extra Food Near You' if ngo else 'All Extra Food' }}</h2>
+    </div>
+</div>
+
+{% if ngo and not ngo.approved %}
+<div class="callout">⏳ Your NGO is waiting for the admin's approval. After that you can see and claim extra food here.</div>
+{% elif ngo %}
+<div class="callout">🤝 After you claim food, please collect it within {{ claim_hours }} hours. If not, it is offered to others again.</div>
+{% endif %}
+
+<div class="box">
+    <div id="placesMap" class="map"></div>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Food to collect{% if ngo %}, nearest first{% endif %}</h3>
+    <table>
+        <tr><th>Food</th><th class="num">Quantity</th><th>Restaurant</th><th>Collect before</th><th>Status</th><th>Action</th></tr>
+        {% for p in posts %}
+        <tr>
+            <td><b>{{ p.item_name }}</b>{% if p.note %}<small class="by">{{ p.note }}</small>{% endif %}</td>
+            <td class="num t-green">{{ p.quantity|qty }} {{ p.unit }}</td>
+            <td>{{ type_icons.get(p.type, '🏪') }}
+                {% if user.role == 'admin' %}<a href="{{ url_for('open_restaurant', restaurant_id=p.restaurant_id) }}">{{ p.name }}</a>{% else %}<b>{{ p.name }}</b>{% endif %}
+                <small class="by">{% if ngo %}{{ p.km }} km away{% else %}{{ p.city }}{% endif %}{% if p.address %} · {{ p.address }}{% endif %}{% if p.phone %} · 📞 {{ p.phone }}{% endif %}</small></td>
+            <td>{{ p.collect_before.strftime('%d-%m-%Y %I:%M %p') }}</td>
+            <td>
+                {% if p.status == 'claimed' %}<span class="pill warn">Claimed</span>
+                <small class="by">by {{ 'you' if ngo else (p.ngo_name or 'the admin') }}{% if p.claim_until %}, until {{ p.claim_until.strftime('%I:%M %p') }}{% endif %}</small>
+                {% else %}<span class="pill">Available</span>{% endif %}
+                {% if not p.is_open %}<span class="pill closed">Closed</span>{% endif %}
+            </td>
+            <td class="actions">{% if ngo and not p.is_open and p.status == 'available' %}<small class="by">Closed now</small>{% else %}{% include "_post_buttons.html" %}{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No extra food right now. You get a notification when there is some.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% include "_places_map.html" %}
+{% endblock %}

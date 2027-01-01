@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} - Trashformers</title>
+    <!-- Font from Google Fonts (falls back to Segoe UI if offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<!-- data-role chooses the glow colours in style.css -->
+<body data-role="{{ user.role if user else ('ngo' if request.endpoint == 'register_ngo' else role | default('admin')) }}"{% if not user %} class="solo {% block page_class %}{% endblock %}"{% endif %}>
+{% block background %}
+<!-- 3D background: the food city (static/city3d.js), or the simple one (bg3d.js) without 3D support -->
+<canvas id="bg3d" data-simple="{{ url_for('static', filename='bg3d.js') }}" aria-hidden="true"></canvas>
+{% endblock %}
+
+{% if user %}
+<!-- Top bar, shown only on small screens -->
+<div class="topbar">
+    <a class="brand" href="{{ url_for(home_page) }}">
+        {% include '_logo.html' %}
+        <span class="brand-text"><b>Trashformers</b><span>Donate food, do not waste it</span></span>
+    </a>
+    <button class="menu-btn" type="button" onclick="document.body.classList.toggle('menu-open')" aria-label="Menu">☰</button>
+</div>
+<div class="overlay" onclick="document.body.classList.remove('menu-open')"></div>
+
+<aside class="sidebar">
+    <a class="brand" href="{{ url_for(home_page) }}">
+        {% include '_logo.html' %}
+        <span class="brand-text"><b>Trashformers</b><span>Donate food, do not waste it</span></span>
+    </a>
+    {% set main_menu = {
+        'admin': [('city_map', 'City Map', '🗺'), ('all_food', 'All Extra Food', '🎁'), ('notifications', 'Notifications', '🔔'),
+                  ('donation_history', 'Donation History', '📜'), ('restaurants', 'Restaurants', '🏪'), ('ngo_list', 'NGOs', '🤝'), ('ngo_board', 'NGO Needs & Events', '📣')],
+        'restaurant': [('notifications', 'Notifications', '🔔'), ('donation_history', 'Donation History', '📜'), ('ngo_board', 'NGO Needs & Events', '📣'), ('restaurant_profile', 'My Profile', '👤')],
+        'ngo': [('all_food', 'Extra Food', '🎁'), ('ngo_posts', 'My Needs & Events', '📣'), ('donation_history', 'Donation History', '📜'), ('notifications', 'Notifications', '🔔'), ('ngo_profile', 'My Profile', '👤')]
+    }[user.role] %}
+    <div class="nav-label">{{ {'admin': 'Admin', 'restaurant': 'Menu', 'ngo': 'NGO'}[user.role] }}</div>
+    <nav>
+        {% for page, label, icon in main_menu %}
+        <a href="{{ url_for(page) }}" {% if request.endpoint == page %}class="active"{% endif %}><span class="ico">{{ icon }}</span>{{ label }}
+            {% if page == 'notifications' %}<span class="badge" id="unreadBadge" {% if not unread %}hidden{% endif %}>{{ unread }}</span>{% endif %}</a>
+        {% endfor %}
+    </nav>
+    {% if restaurant %}
+    {% if user.role == 'admin' %}
+    <div class="nav-label nav-place">Choose a restaurant</div>
+    <select class="nav-select" aria-label="Choose a restaurant" onchange="location.href = this.value">
+        {% for r in all_restaurants %}
+        <option value="{{ url_for('open_restaurant', restaurant_id=r.restaurant_id) }}" {% if r.restaurant_id == restaurant.restaurant_id %}selected{% endif %}>{{ r.name }}</option>
+        {% endfor %}
+    </select>
+    {% else %}
+    <div class="nav-label nav-place">{{ type_icons.get(restaurant.type, '🏪') }} {{ restaurant.name }}</div>
+    {% endif %}
+    <nav>
+        {% for page, label, icon in [('dashboard', 'Dashboard', '◧'), ('charts', 'Charts', '📈'), ('extra_food', 'Extra Food', '🎁'), ('add_record', 'Add Record', '＋'),
+                                     ('records', 'Records', '☰'), ('surplus', 'Recurring Surplus', '♻'),
+                                     ('donations', 'Donations', '🤝'), ('files', 'Files', '🗂')] %}
+        <a href="{{ url_for(page) }}" {% if request.endpoint == page %}class="active"{% endif %}><span class="ico">{{ icon }}</span>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+    <form method="post" action="{{ url_for('logout') }}" class="sidebar-foot">
+        <span>Logged in as <b>{{ user.username }}</b></span>
+        <small>Less waste, more meals</small>
+        <button type="submit" class="ghost">Log out</button>
+    </form>
+</aside>
+{% endif %}
+
+<main>
+    {% for type, text in get_flashed_messages(with_categories=true) %}
+    <div class="message {{ type }}">{{ text }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+
+{% for file in ['three/three.min', 'food3d_models', 'city3d'] %}
+<script src="{{ url_for('static', filename=file ~ '.js') }}"></script>
+{% endfor %}
+<script>
+    // Count-up animation for numbers with class "count" (data-value holds the real number)
+    document.querySelectorAll(".count").forEach(function (el) {
+        const end = parseFloat(el.dataset.value) || 0;
+        const decimals = (el.dataset.value.split(".")[1] || "").length;
+        const start = performance.now();
+        function step(now) {
+            const t = Math.min((now - start) / 1200, 1);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = (end * eased).toFixed(decimals);
+            if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    });
+    // Fill the small progress bars on the cards
+    setTimeout(function () {
+        document.querySelectorAll(".bar i[data-width]").forEach(function (bar) {
+            bar.style.width = Math.min(parseFloat(bar.dataset.width) || 0, 100) + "%";
+        });
+    }, 200);
+</script>
+{% if user %}
+<script>
+    // Ask Python every 15 seconds if there is a new notification, and show it
+    let lastCount = {{ unread }};
+    setInterval(async function () {
+        try {
+            const answer = await (await fetch("{{ url_for('unread_notifications') }}")).json();
+            const badge = document.getElementById("unreadBadge");
+            badge.textContent = answer.count;
+            badge.hidden = answer.count === 0;
+            if (answer.count > lastCount) {
+                const toast = document.createElement("a");
+                toast.className = "toast";
+                toast.href = "{{ url_for('notifications') }}";
+                toast.textContent = "🔔 " + answer.message;
+                document.body.appendChild(toast);
+                setTimeout(function () { toast.remove(); }, 10000);
+            }
+            lastCount = answer.count;
+        } catch (e) { /* server stopped or logged out: try again next time */ }
+    }, 15000);
+</script>
+{% endif %}
+</body>
+</html>

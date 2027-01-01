@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}City Map{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Extra food in the city</div>
+        <h2>City Map</h2>
+    </div>
+</div>
+
+<form method="get" class="box row">
+    <label>City
+        <select name="city_id">
+            <option value="">All cities</option>
+            {% for c in cities %}<option value="{{ c.city_id }}" {% if city_id == c.city_id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>Type
+        <select name="type">
+            <option value="">All types</option>
+            <option value="NGO" {% if kind == 'NGO' %}selected{% endif %}>🤝 NGO</option>
+            {% for t, icon in type_icons.items() %}<option value="{{ t }}" {% if kind == t %}selected{% endif %}>{{ icon }} {{ t }}</option>{% endfor %}
+        </select>
+    </label>
+    <button type="submit">Show</button>
+</form>
+
+<div class="box">
+    <div id="placesMap" class="map"></div>
+    <p class="note">A gold ring means the place has extra food to donate now. Blue pins are NGOs. Click a pin to open it.</p>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>{{ markers|length }} place{{ '' if markers|length == 1 else 's' }}</h3>
+    <div class="places">
+        {% for p in places %}
+        <a class="tile" href="{{ url_for('open_restaurant', restaurant_id=p.restaurant_id) }}">
+            <span class="icon">{{ type_icons.get(p.type, '🏪') }}</span>
+            <span>{{ p.name }}
+                <small>{{ p.type }} · {{ p.city }}{% if not p.is_open %} · <b class="t-red">Closed</b>{% endif %}</small>
+                <small>Total wasted: {{ p.wasted|qty }} kg</small>
+                {% if p.extra_items %}<span class="pill warn">🎁 {{ p.extra_items }} extra food item{{ '' if p.extra_items == 1 else 's' }}</span>{% endif %}
+            </span>
+        </a>
+        {% else %}
+        {% if kind != 'NGO' %}<div class="empty">No restaurants found here.</div>{% endif %}
+        {% endfor %}
+        {% for n in ngos %}
+        <a class="tile" href="{{ url_for('edit_ngo', ngo_id=n.ngo_id) }}">
+            <span class="icon ngo">🤝</span>
+            <span>{{ n.name }}<small>NGO · {{ n.city }}</small>
+                {% if not n.approved %}<span class="pill warn">Waiting for approval</span>{% endif %}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% include "_places_map.html" %}
+{% endblock %}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-role="{{ role }}"{% if request.method == 'POST' %} data-again="yes"{% endif %}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'Create admin' if first_time else 'Sign in' }} - Trashformers</title>
+    <link rel="icon" href="data:,">
+    <!-- Fonts from Google (without internet, a similar font of the computer is used) -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;800&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+<!-- The films were made in Blender (blender/scene.py) and are played by static/film.js -->
+<div class="stage" id="stage" style="background-image:url({{ url_for('static', filename='film/hd/start.jpg') }})">
+    <canvas id="scene" data-films="{{ url_for('static', filename='film/hd/') }}"{% if sharp_films %} data-sharp="{{ url_for('static', filename='film/2k/') }}"{% endif %} data-roles="{{ sections | join(' ') if not first_time else '' }}" data-words="DO NOT WASTE THE FOOD.  DONATE IT.  " aria-hidden="true"></canvas>
+</div>
+<div class="hand" id="hand" aria-hidden="true">Turn me</div>
+<main>
+    <header>
+        <div class="top">
+            <h1><a href="{{ url_for('opening') }}">Trashformers</a></h1>
+            <button id="snd" type="button" aria-pressed="false">Sound off</button>
+        </div>
+        <div class="words">
+            <p class="quote"><span><b>Do not waste the food.</b></span> <span><b>Donate it.</b></span></p>
+            <p id="tip">Grab the bin and turn it. Stir the smoke.</p>
+        </div>
+    </header>
+    <div class="side">
+        <section class="sign" id="sign">
+            <form method="post" id="form" action="{{ url_for('setup_admin') if first_time else url_for('login') }}">
+                <h2 id="loginTitle">{{ 'Create the admin login' if first_time else sections[role].title }}</h2>
+                <p class="text" id="loginText">{{ 'First start: choose the username and password of the admin.' if first_time else sections[role].text }}</p>
+                {% for type, text in get_flashed_messages(with_categories=true) %}
+                <p class="message {{ type }}" role="alert">{{ text }}</p>
+                {% endfor %}
+                {% if not first_time %}
+                {% set icons = {
+                    'admin': '<path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/>',
+                    'restaurant': '<path d="M3 12h18a9 8 0 0 1-6 8H9a9 8 0 0 1-6-8zM9 8c-1.5-2 1.5-2.5 0-5M14 8c-1.5-2 1.5-2.5 0-5"/>',
+                    'ngo': '<path d="M12 20S3.5 15 3.5 8.8A4.5 4.5 0 0 1 12 6.5a4.5 4.5 0 0 1 8.5 2.3C20.5 15 12 20 12 20z"/>'
+                } %}
+                <fieldset>
+                    <legend>Who are you?</legend>
+                    {% for r, section in sections.items() %}
+                    <label><input type="radio" name="role" value="{{ r }}" {% if role == r %}checked{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[r] | safe }}</svg>{{ section.label }}</label>
+                    {% endfor %}
+                </fieldset>
+                {% endif %}
+                <div class="f"><label for="user">Username</label><div class="box"><input id="user" type="text" name="username" maxlength="50" required autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ request.form.username or '' }}"></div></div>
+                <div class="f"><label for="pass">Password</label><div class="box"><input id="pass" type="password" name="password" required {% if first_time %}minlength="6" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}><button id="eye" type="button" aria-label="Show password">Show</button></div><p class="caps" id="caps" role="status" hidden>Caps Lock is on.</p></div>
+                {% if first_time %}
+                <div class="f"><label for="again">Password again</label><div class="box"><input id="again" type="password" name="password_again" required autocomplete="new-password"></div></div>
+                {% endif %}
+                <button class="go" type="submit">{{ 'Create admin' if first_time else 'Sign in' }}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+                <p class="note" id="registerNote" {% if role != 'ngo' %}hidden{% endif %}>New here? <a href="{{ url_for('register_ngo') }}">Register your NGO</a></p>
+            </form>
+        </section>
+        <p class="why">We made Trashformers because good food belongs on a plate, not in a bin.</p>
+    </div>
+</main>
+
+<script>
+    const $ = id => document.getElementById(id);
+    // Tell the film what happens in the form (film.js). The form also works without the film.
+    function tell(action, value) { if (window.film) film[action](value); }
+
+    // While the password is typed, the street lights go out
+    function mood() {
+        const now = document.activeElement;
+        tell("look", now === $("pass") || now === $("eye") || (now !== null && now.id === "again"));
+    }
+    document.addEventListener("focusin", mood);
+    document.addEventListener("focusout", function () { setTimeout(mood); });
+    $("form").addEventListener("input", function (e) { if (e.target.type !== "radio") tell("key"); });
+    $("pass").addEventListener("keyup", function (e) { if (e.getModifierState) $("caps").hidden = !e.getModifierState("CapsLock"); });
+    // The light on the edge of the panel follows the mouse
+    addEventListener("pointermove", function (e) {
+        const box = $("sign").getBoundingClientRect();
+        $("sign").style.setProperty("--mx", e.clientX - box.left + "px");
+        $("sign").style.setProperty("--my", e.clientY - box.top + "px");
+    });
+    $("snd").addEventListener("click", function () {
+        const on = this.getAttribute("aria-pressed") !== "true";
+        this.setAttribute("aria-pressed", on);
+        this.textContent = on ? "Sound on" : "Sound off";
+        tell("sound", on);
+    });
+    $("eye").addEventListener("click", function () {
+        const show = $("pass").type === "password";
+        $("pass").type = show ? "text" : "password";
+        this.textContent = show ? "Hide" : "Show";
+        this.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        mood();
+    });
+
+    {% if not first_time %}
+    // Change the section without loading the page again. The texts come from Python (app.py).
+    const SECTIONS = {{ sections | tojson }};
+    function showSection() {
+        const role = document.querySelector("[name=role]:checked").value;
+        if (role === document.documentElement.dataset.role) return;
+        document.documentElement.dataset.role = role;
+        $("loginTitle").textContent = SECTIONS[role].title;
+        $("loginText").textContent = SECTIONS[role].text;
+        if (window.newTitle) newTitle();
+        $("registerNote").hidden = role !== "ngo";
+        document.querySelectorAll(".message").forEach(function (message) { message.remove(); });
+        history.replaceState(null, "", "{{ url_for('login') }}?role=" + role);
+        tell("role", role);
+    }
+    document.querySelectorAll("[name=role]").forEach(function (choice) { choice.addEventListener("change", showSection); });
+    window.addEventListener("pageshow", showSection);      // the browser may remember another choice
+    {% endif %}
+
+    $("form").addEventListener("submit", function () {
+        $("pass").type = "password";
+        document.querySelector(".go").setAttribute("aria-busy", "true");
+        tell("signIn");
+    });
+    window.addEventListener("pageshow", function () { document.querySelector(".go").removeAttribute("aria-busy"); });
+    const wrong = document.querySelector(".message.error");
+    if (wrong) $("sign").classList.add("no");       // shake the panel
+    // Computer only: on a phone the keyboard would cover the film
+    if (matchMedia("(min-width: 901px)").matches) $($("user").value ? "pass" : "user").focus();
+</script>
+<!-- Motion (motion.dev) and the smoke method are open source, see static/licences.txt -->
+<script src="{{ url_for('static', filename='motion.js') }}"></script>
+<script src="{{ url_for('static', filename='smoke.js') }}"></script>
+<script src="{{ url_for('static', filename='film.js') }}"></script>
+<script src="{{ url_for('static', filename='login_motion.js') }}"></script>
+<script>
+    if (wrong) { tell("alarm"); setTimeout(mood, 1800); } else mood();
+</script>
+</body>
+</html>

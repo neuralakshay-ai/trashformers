@@ -1,0 +1,22 @@
+{% include "_leaflet.html" %}
+<script>
+    if (window.L) {
+        const map = makeMap("placeMap");
+        const lat = document.getElementById("latitude"), lng = document.getElementById("longitude");
+        let pin = null;
+        function setPin(point) {
+            if (pin) pin.remove();
+            pin = L.circleMarker(point, {radius: 10, color: "#065f46", fillColor: "#34d399", fillOpacity: 0.9}).addTo(map);
+        }
+        if (lat.value && lng.value) {
+            setPin([lat.value, lng.value]);
+            map.setView([lat.value, lng.value], 14);
+        }
+        map.on("click", function (e) {
+            const point = e.latlng.wrap();
+            lat.value = point.lat.toFixed(6);
+            lng.value = point.lng.toFixed(6);
+            setPin(point);
+        });
+    }
+</script>

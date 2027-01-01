@@ -1,0 +1,27 @@
+# Passwords and keys
+.env
+
+# Exported files, uploads and activity logs made by the app
+data/
+
+# Database backups can contain user accounts
+backup/
+*_db.sql
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Blender pictures and films (very large, made by the scripts in blender/)
+blender/frames_*/
+blender/films_*/
+*.blend
+*.blend1
+
+# Editors and system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

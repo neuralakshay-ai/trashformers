@@ -1,0 +1,14 @@
+{# Buttons for one extra food post. Needs: p. The rules are checked again in update_post() #}
+{% macro action_button(action, label, style) %}
+<form method="post" action="{{ url_for('update_post', post_id=p.post_id, action=action) }}">
+    {% if request.endpoint == 'all_food' %}<input type="hidden" name="back" value="all_food">{% endif %}
+    <button type="submit" class="{{ style }}">{{ label }}</button>
+</form>
+{% endmacro %}
+{% if p.status == 'available' %}
+    {% if user.role != 'restaurant' %}{{ action_button('claim', 'Claim', '') }}{% endif %}
+    {% if user.role != 'ngo' %}{{ action_button('cancel', 'Remove' if user.role == 'admin' else 'Cancel', 'delete') }}{% endif %}
+{% elif p.status == 'claimed' %}
+    {{ action_button('collect', 'Handed over' if user.role == 'restaurant' else 'Mark collected', '') }}
+    {% if user.role != 'restaurant' %}{{ action_button('release', 'Release', 'ghost') }}{% endif %}
+{% endif %}

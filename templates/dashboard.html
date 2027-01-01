@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% set p = summary.prepared|float %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Dashboard · {{ restaurant.type }} · {{ restaurant.city }}</div>
+        <h2>{{ restaurant.name }}</h2>
+        <span class="pill {% if not restaurant.is_open %}closed{% endif %}">{{ '● Open' if restaurant.is_open else '● Closed' }}</span>
+        {% if restaurant.address or restaurant.phone %}<div class="today">{{ restaurant.address }} {% if restaurant.phone %}📞 {{ restaurant.phone }}{% endif %}</div>{% endif %}
+    </div>
+    <div class="row">
+        <form method="post" action="{{ url_for('open_status') }}">
+            <input type="hidden" name="is_open" value="{{ '0' if restaurant.is_open else '1' }}">
+            <button type="submit" class="ghost">{{ 'Set to closed' if restaurant.is_open else 'Set to open' }}</button>
+        </form>
+        <a class="button ghost" href="{{ url_for('charts') }}">📈 View charts</a>
+        <a class="button" href="{{ url_for('add_record') }}">＋ Add record</a>
+    </div>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Extra food to donate now</h3>
+    {% include "_posts.html" %}
+</div>
+
+<div class="cards">
+    <div class="card c-green">
+        <div class="icon">🍲</div>Prepared
+        <b><span class="count" data-value="{{ summary.prepared }}">{{ summary.prepared }}</span><small>kg</small></b>
+        <div class="bar"><i data-width="100"></i></div>
+    </div>
+    <div class="card c-blue">
+        <div class="icon">🍽</div>Served
+        <b><span class="count" data-value="{{ summary.served }}">{{ summary.served }}</span><small>kg</small></b>
+        <div class="bar"><i data-width="{{ (summary.served|float / p * 100) if p else 0 }}"></i></div>
+    </div>
+    <div class="card c-red">
+        <div class="icon">🗑</div>Discarded
+        <b><span class="count" data-value="{{ summary.discarded }}">{{ summary.discarded }}</span><small>kg</small></b>
+        <div class="bar"><i data-width="{{ (summary.discarded|float / p * 100) if p else 0 }}"></i></div>
+    </div>
+    <div class="card c-amber">
+        <div class="icon">🥡</div>Edible surplus
+        <b><span class="count" data-value="{{ summary.surplus }}">{{ summary.surplus }}</span><small>kg</small></b>
+        <div class="bar"><i data-width="{{ (summary.surplus|float / p * 100) if p else 0 }}"></i></div>
+    </div>
+    <div class="card c-violet">
+        <div class="icon">🤝</div>Donated
+        <b><span class="count" data-value="{{ summary.donated }}">{{ summary.donated }}</span><small>kg</small></b>
+        <div class="bar"><i data-width="{{ (summary.donated|float / p * 100) if p else 0 }}"></i></div>
+    </div>
+    <div class="card c-lime">
+        <div class="icon">％</div>Waste
+        <b><span class="count" data-value="{{ summary.waste_percent }}">{{ summary.waste_percent }}</span><small>%</small></b>
+        <div class="bar"><i data-width="{{ summary.waste_percent }}"></i></div>
+    </div>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Food items and wastage (kg)</h3>
+    <table>
+        <tr><th>Item</th><th>Category</th><th class="num">Prepared</th><th class="num">Wasted</th><th class="num">Edible surplus</th></tr>
+        {% for row in by_item %}
+        <tr>
+            <td><b>{{ row.item_name }}</b></td>
+            <td><span class="pill">{{ row.category }}</span></td>
+            <td class="num">{{ row.prepared }}</td>
+            <td class="num t-red">{{ row.discarded }}</td>
+            <td class="num t-green">{{ row.surplus }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No records yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="grid-2">
+    <div class="box">
+        <h3><span class="dot"></span>Category-wise quantities (kg)</h3>
+        <table>
+            <tr><th>Category</th><th class="num">Prepared</th><th class="num">Served</th><th class="num">Discarded</th></tr>
+            {% for row in by_category %}
+            <tr>
+                <td><span class="pill">{{ row.category }}</span></td>
+                <td class="num">{{ row.prepared }}</td>
+                <td class="num">{{ row.served }}</td>
+                <td class="num t-red">{{ row.discarded }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">No records yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="box">
+        <h3><span class="dot"></span>Date-wise quantities, last 7 dates (kg)</h3>
+        <table>
+            <tr><th>Date</th><th class="num">Prepared</th><th class="num">Served</th><th class="num">Discarded</th></tr>
+            {% for row in by_date %}
+            <tr>
+                <td>{{ row.record_date.strftime('%d-%m-%Y') }}</td>
+                <td class="num">{{ row.prepared }}</td>
+                <td class="num">{{ row.served }}</td>
+                <td class="num t-red">{{ row.discarded }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">No records yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

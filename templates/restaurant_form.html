@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} Restaurant{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">{{ 'Admin' if user.role == 'admin' else 'My profile' }}</div>
+        <h2>{{ 'Edit' if editing else 'Add' }} Restaurant</h2>
+    </div>
+    {% if user.role == 'admin' %}<a class="button ghost" href="{{ url_for('restaurants') }}">☰ All restaurants</a>{% endif %}
+</div>
+
+<form method="post" class="box">
+    <h3><span class="dot"></span>Details</h3>
+    <div class="form-grid">
+        <label>Name <input type="text" name="name" maxlength="100" required value="{{ place.name or '' }}"></label>
+        <label>Type
+            <select name="type">
+                {% for t, icon in type_icons.items() %}<option value="{{ t }}" {% if place.type == t %}selected{% endif %}>{{ icon }} {{ t }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>City (choose or type a new one)
+            <input type="text" name="city" maxlength="60" required list="cityList" value="{{ place.city or '' }}">
+            <datalist id="cityList">{% for c in cities %}<option value="{{ c.name }}">{% endfor %}</datalist>
+        </label>
+        <label>Address <input type="text" name="address" maxlength="200" value="{{ place.address or '' }}"></label>
+        <label>Phone <input type="text" name="phone" maxlength="20" value="{{ place.phone or '' }}"></label>
+    </div>
+
+    {% include "_place_fields.html" %}
+
+    <h3><span class="dot"></span>Login for this restaurant</h3>
+    <div class="form-grid">
+        <label>Username <input type="text" name="username" maxlength="50" autocomplete="off" value="{{ place.username or '' }}"></label>
+        <label>{{ 'New password (leave empty to keep the old one)' if editing and place.username else 'Password' }}
+            <input type="password" name="password" minlength="6" autocomplete="new-password"></label>
+    </div>
+    <button type="submit">✓ {{ 'Update' if editing else 'Save' }} restaurant</button>
+</form>
+
+{% include "_place_picker.html" %}
+{% endblock %}

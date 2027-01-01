@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Restaurants{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Admin</div>
+        <h2>Restaurants</h2>
+    </div>
+    <a class="button" href="{{ url_for('add_restaurant') }}">＋ Add restaurant</a>
+</div>
+<div class="box">
+    <table>
+        <tr><th>Name</th><th>Type</th><th>City</th><th>Status</th><th>Phone</th><th>Login</th><th>Action</th></tr>
+        {% for r in rows %}
+        <tr>
+            <td><a href="{{ url_for('open_restaurant', restaurant_id=r.restaurant_id) }}"><b>{{ r.name }}</b></a></td>
+            <td><span class="pill">{{ type_icons.get(r.type, '🏪') }} {{ r.type }}</span></td>
+            <td>{{ r.city }}</td>
+            <td><span class="pill {% if not r.is_open %}closed{% endif %}">{{ 'Open' if r.is_open else 'Closed' }}</span></td>
+            <td>{{ r.phone }}</td>
+            <td>{% if r.username %}{{ r.username }}{% else %}<span class="pill warn">No login yet</span>{% endif %}</td>
+            <td class="actions">
+                <a class="link-btn" href="{{ url_for('edit_restaurant', restaurant_id=r.restaurant_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_restaurant', restaurant_id=r.restaurant_id) }}"
+                      onsubmit="return confirm('Delete this restaurant with ALL its records, donations, posts and login? This cannot be undone.')">
+                    <button type="submit" class="delete">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No restaurants yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

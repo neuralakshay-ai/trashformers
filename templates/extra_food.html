@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Extra Food{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">{{ restaurant.name }}</div>
+        <h2>Extra Food</h2>
+    </div>
+</div>
+
+<form method="post" class="box">
+    <h3><span class="dot"></span>We have extra food to donate</h3>
+    <div class="form-grid">
+        <label>Food item <input type="text" name="item_name" maxlength="100" required placeholder="e.g. Milk, Gulab Jamun, Noodles" value="{{ typed.item_name or '' }}"></label>
+        <label>Quantity <input type="number" name="quantity" step="0.01" min="0.01" required value="{{ typed.quantity or '' }}"></label>
+        <label>Unit
+            <select name="unit">
+                {% for u in units %}<option {% if typed.unit == u %}selected{% endif %}>{{ u }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Collect before <input type="datetime-local" name="collect_before" required value="{{ typed.collect_before or default_time }}"></label>
+        <label>Note (optional) <input type="text" name="note" maxlength="200" placeholder="e.g. Keep it cold" value="{{ typed.note or '' }}"></label>
+    </div>
+    <div class="callout">⏰ Choose a safe time for "Collect before". After it, the food is not offered any more.</div>
+    <button type="submit">🎁 Post and notify the admin</button>
+</form>
+
+<div class="box">
+    <h3><span class="dot"></span>All posts</h3>
+    {% include "_posts.html" %}
+</div>
+{% endblock %}

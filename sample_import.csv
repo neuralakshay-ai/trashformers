@@ -1,0 +1,4 @@
+record_date,item_name,category,prepared_qty,served_qty,discarded_qty
+2026-12-10,Veg Pulao,Rice,18,14,1
+2026-12-11,Veg Pulao,Rice,18,13.5,1.5
+2026-12-11,Fruit Salad,Salad,5,4,0.5

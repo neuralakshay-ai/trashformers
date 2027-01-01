@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Needs & Events{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">{{ ngo.name }}</div>
+        <h2>My Needs & Events</h2>
+    </div>
+</div>
+{% if not ngo.approved %}
+<div class="callout">⏳ Your NGO is waiting for the admin's approval. After that you can post here.</div>
+{% else %}
+<form method="post" class="box">
+    <h3><span class="dot"></span>New post</h3>
+    <div class="form-grid">
+        <label>Type
+            <select name="kind">
+                <option value="need" {% if typed.kind == 'need' %}selected{% endif %}>🍲 We need food</option>
+                <option value="event" {% if typed.kind == 'event' %}selected{% endif %}>📅 Food distribution event</option>
+            </select>
+        </label>
+        <label>Title <input type="text" name="title" maxlength="150" required placeholder="e.g. Milk for children" value="{{ typed.title or '' }}"></label>
+        <label>Number of people (optional) <input type="number" name="people" min="1" step="1" value="{{ typed.people or '' }}"></label>
+        <label>Needed before, or time of the event <input type="datetime-local" name="post_time" required value="{{ typed.post_time or '' }}"></label>
+        <label>Place (required for an event) <input type="text" name="place" maxlength="200" value="{{ typed.place or '' }}"></label>
+        <label>Details (optional) <input type="text" name="details" maxlength="300" value="{{ typed.details or '' }}"></label>
+    </div>
+    <button type="submit">📣 Post and notify</button>
+</form>
+{% endif %}
+<div class="box">
+    <h3><span class="dot"></span>My posts</h3>
+    {% include "_ngo_posts.html" %}
+</div>
+{% endblock %}

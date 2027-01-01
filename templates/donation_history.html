@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Donation History{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">{{ 'All restaurants' if user.role == 'admin' else (ngo.name if ngo else restaurant.name) }}</div>
+        <h2>Donation History</h2>
+    </div>
+</div>
+
+{% if not ngo %}
+<div class="cards">
+    {% for key, label, icon, colour in [('prepared_kg', 'Prepared', '🍲', 'c-green'), ('served_kg', 'Served', '🍽', 'c-blue'),
+                                        ('wasted_kg', 'Wasted', '🗑', 'c-red'), ('donated_kg', 'Donated', '🤝', 'c-violet')] %}
+    <div class="card {{ colour }}">
+        <div class="icon">{{ icon }}</div>{{ label }}
+        <b><span class="count" data-value="{{ overall[key] }}">{{ overall[key] }}</span><small>kg</small></b>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="box">
+    <h3><span class="dot"></span>{{ 'Food you collected' if ngo else 'Previous donations' }}</h3>
+    <table>
+        <tr><th>Date</th><th>Restaurant</th><th>Given to</th><th>Item</th><th class="num">Quantity</th></tr>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.donation_date.strftime('%d-%m-%Y') }}</td>
+            <td><b>{{ row.restaurant_name }}</b></td>
+            <td>{{ row.given_to }}</td>
+            <td>{{ row.item_name }}</td>
+            <td class="num t-green">{{ row.quantity|qty }} {{ row.unit }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No donations yet. Food appears here after it is collected.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% if user.role == 'admin' %}
+<div class="box">
+    <h3><span class="dot"></span>Totals of each restaurant (kg)</h3>
+    <table>
+        <tr><th>Restaurant</th><th>City</th><th class="num">Prepared</th><th class="num">Served</th><th class="num">Wasted</th><th class="num">Donated</th></tr>
+        {% for row in totals %}
+        <tr>
+            <td><b>{{ row.restaurant_name }}</b></td>
+            <td>{{ row.city }}</td>
+            <td class="num">{{ row.prepared_kg }}</td>
+            <td class="num">{{ row.served_kg }}</td>
+            <td class="num t-red">{{ row.wasted_kg }}</td>
+            <td class="num t-green">{{ row.donated_kg }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% if not ngo %}<p class="note">The totals count only food measured in kg.</p>{% endif %}
+{% endblock %}

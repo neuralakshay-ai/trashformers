@@ -1,0 +1,7 @@
+    <h3><span class="dot"></span>Place on the map</h3>
+    <p class="note">Zoom in and click where the place is. If the map does not load, type the numbers.</p>
+    <div id="placeMap" class="map small"></div>
+    <div class="form-grid">
+        <label>Latitude <input type="number" step="any" name="latitude" id="latitude" required value="{{ place.latitude or '' }}"></label>
+        <label>Longitude <input type="number" step="any" name="longitude" id="longitude" required value="{{ place.longitude or '' }}"></label>
+    </div>

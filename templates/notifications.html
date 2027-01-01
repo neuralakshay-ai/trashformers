@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Updates</div>
+        <h2>Notifications</h2>
+    </div>
+    {% if unread %}
+    <form method="post" action="{{ url_for('read_all_notifications') }}"><button type="submit" class="ghost">✓ Mark all as read</button></form>
+    {% endif %}
+</div>
+<div class="box">
+    {% for n in rows %}
+    <a class="notice {% if not n.is_read %}unread{% endif %}" href="{{ url_for('open_notification', notification_id=n.notification_id) }}">
+        <span>{{ type_icons.get(n.type, '🤝') }}</span>
+        <span>{{ n.message }}<small>{{ n.created_at.strftime('%d-%m-%Y %I:%M %p') }}</small></span>
+        {% if not n.is_read %}<span class="pill warn">New</span>{% endif %}
+    </a>
+    {% else %}
+    <div class="empty">No notifications yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}

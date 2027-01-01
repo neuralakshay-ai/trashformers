@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Charts{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Insights</div>
+        <h2>Waste Charts</h2>
+    </div>
+</div>
+
+<form method="get" class="box">
+    <div class="row">
+        <label>From <input type="date" name="from_date" value="{{ from_date }}"></label>
+        <label>To <input type="date" name="to_date" value="{{ to_date }}"></label>
+        <button type="submit">Show</button>
+        <a class="button ghost" href="{{ url_for('charts') }}">All dates</a>
+        <a class="button gold" href="{{ url_for('download_report', from_date=from_date, to_date=to_date) }}">⬇ Download report (CSV)</a>
+    </div>
+</form>
+
+{% if chart_data.days %}
+<div class="box">
+    <h3><span class="dot"></span>Daily waste trend (kg)</h3>
+    <canvas id="dailyChart" height="100"></canvas>
+</div>
+
+<div class="chart-row">
+    <div class="box">
+        <h3><span class="dot"></span>Most wasted dishes (kg discarded)</h3>
+        <canvas id="dishChart"></canvas>
+    </div>
+    <div class="box">
+        <h3><span class="dot"></span>Waste by category (kg discarded)</h3>
+        <canvas id="categoryChart"></canvas>
+    </div>
+</div>
+{% else %}
+<div class="box empty">No records for these dates.</div>
+{% endif %}
+
+<!-- Chart.js library from the internet (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const data = {{ chart_data | tojson }};
+
+    if (data.days.length > 0 && window.Chart) {
+        // Dark theme defaults for every chart
+        Chart.defaults.color = "#aca5c8";
+        Chart.defaults.borderColor = "rgba(255,255,255,0.06)";
+        Chart.defaults.font.family = '"Plus Jakarta Sans", "Segoe UI", sans-serif';
+        Chart.defaults.plugins.tooltip.backgroundColor = "rgba(18,13,36,0.96)";
+        Chart.defaults.plugins.tooltip.borderColor = getComputedStyle(document.body).getPropertyValue("--glow");
+        Chart.defaults.plugins.tooltip.borderWidth = 1;
+        Chart.defaults.plugins.tooltip.padding = 12;
+        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+
+        // Soft colour fade under each line
+        function fade(ctx, colour) {
+            const g = ctx.createLinearGradient(0, 0, 0, 320);
+            g.addColorStop(0, colour + "55");
+            g.addColorStop(1, colour + "00");
+            return g;
+        }
+        const dailyCtx = document.getElementById("dailyChart").getContext("2d");
+        function line(label, values, colour) {
+            return {label: label, data: values, borderColor: colour, backgroundColor: fade(dailyCtx, colour),
+                    fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6,
+                    pointBackgroundColor: colour};
+        }
+
+        // 1. Line chart: prepared, served and discarded for each day
+        new Chart(dailyCtx, {
+            type: "line",
+            data: {
+                labels: data.days,
+                datasets: [
+                    line("Prepared", data.prepared, "#34d399"),
+                    line("Served", data.served, "#60a5fa"),
+                    line("Discarded", data.discarded, "#f87171")
+                ]
+            },
+            options: {interaction: {mode: "index", intersect: false}, scales: {y: {beginAtZero: true}, x: {grid: {display: false}}}}
+        });
+
+        // 2. Bar chart: top 10 dishes by discarded kg
+        new Chart(document.getElementById("dishChart"), {
+            type: "bar",
+            data: {
+                labels: data.dish_names,
+                datasets: [{label: "Discarded (kg)", data: data.dish_waste, backgroundColor: "#f87171",
+                            hoverBackgroundColor: "#fca5a5", borderRadius: 8, borderSkipped: false}]
+            },
+            options: {indexAxis: "y", plugins: {legend: {display: false}}, scales: {y: {grid: {display: false}}}}
+        });
+
+        // 3. Doughnut chart: discarded kg for each category
+        new Chart(document.getElementById("categoryChart"), {
+            type: "doughnut",
+            data: {
+                labels: data.category_names,
+                datasets: [{
+                    data: data.category_waste,
+                    backgroundColor: ["#f87171", "#fbbf24", "#a3e635", "#34d399", "#60a5fa",
+                                      "#a78bfa", "#f472b6", "#2dd4bf", "#fb923c", "#94a3b8"],
+                    borderColor: "#120d24", borderWidth: 3, hoverOffset: 12
+                }]
+            },
+            options: {cutout: "62%", plugins: {legend: {position: "bottom"}}}
+        });
+    }
+</script>
+{% endblock %}

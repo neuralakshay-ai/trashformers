@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}NGO Needs & Events{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">{{ restaurant.city if user.role == 'restaurant' else 'All cities' }}</div>
+        <h2>NGO Needs & Events</h2>
+    </div>
+    {% if user.role == 'restaurant' %}<a class="button" href="{{ url_for('extra_food') }}">🎁 Post extra food</a>{% endif %}
+</div>
+<div class="box">
+    <h3><span class="dot"></span>What NGOs need, and their food distribution events</h3>
+    {% include "_ngo_posts.html" %}
+</div>
+{% if user.role == 'restaurant' %}
+<div class="box">
+    <h3><span class="dot"></span>NGOs in your city, nearest first</h3>
+    <table>
+        <tr><th>Name</th><th class="num">Distance</th><th>Contact</th><th>Address</th></tr>
+        {% for n in nearby %}
+        <tr><td><b>{{ n.name }}</b></td><td class="num t-green">{{ n.km }} km</td><td>{{ n.contact or '' }}</td><td>{{ n.address or '' }}</td></tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">No NGO in your city yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% endblock %}

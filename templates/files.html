@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Files{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Import &amp; export</div>
+        <h2>Files</h2>
+    </div>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Download</h3>
+    <div class="tiles">
+        <a class="tile" href="{{ url_for('export', what='records') }}"><span class="icon">📄</span><span>Food records<small>CSV file</small></span></a>
+        <a class="tile" href="{{ url_for('export', what='donations') }}"><span class="icon">🤝</span><span>Donations<small>CSV file</small></span></a>
+        <a class="tile" href="{{ url_for('report') }}"><span class="icon">📝</span><span>Waste report<small>TXT file</small></span></a>
+    </div>
+    <p class="note">A copy of each file is also saved in the "data" folder.</p>
+</div>
+
+<div class="grid-2">
+    <form method="get" action="{{ url_for('download_report') }}" class="box">
+        <h3><span class="dot"></span>Download report for a date range</h3>
+        <p class="note">Food records and donations between the two dates, in one CSV file that opens in Excel.
+            Leave a date empty to include everything from the start or up to today.</p>
+        <div class="row">
+            <label>From <input type="date" name="from_date"></label>
+            <label>To <input type="date" name="to_date"></label>
+            <button type="submit" class="button gold">⬇ Download report</button>
+        </div>
+    </form>
+
+    <form method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data" class="box">
+        <h3><span class="dot"></span>Import food records from CSV</h3>
+        <p class="note">Columns: record_date (YYYY-MM-DD), item_name, category, prepared_qty, served_qty, discarded_qty</p>
+        <div class="row">
+            <label>CSV file <input type="file" name="csv_file" accept=".csv" required></label>
+            <button type="submit">⬆ Import</button>
+        </div>
+    </form>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Recent activity</h3>
+    <pre>{% for line in log_lines %}{{ line }}
+{% else %}No activity yet.{% endfor %}</pre>
+</div>
+{% endblock %}

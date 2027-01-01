@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trashformers - Do not waste the food. Donate it.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='opening.css') }}">
+    <!-- three.js draws the 3D film (needs internet; without it the 3D background bg3d.js is shown) -->
+    <script type="importmap">
+    {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+                 "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}
+    </script>
+</head>
+<body>
+<canvas id="film" data-length="{{ film_length }}" role="img"
+        aria-label="3D film: food falls into a dustbin, the bin transforms into a golden plate, and people receive the food as meals."></canvas>
+
+<main>
+    <p id="caption" aria-hidden="true"></p>
+    <h1 aria-label="Trashformers">{% for letter in "Trashformers" %}<span aria-hidden="true" style="--i:{{ loop.index0 }}">{{ letter }}</span>{% endfor %}</h1>
+    <div class="line">
+        <blockquote>Do not waste the food. Donate it.</blockquote>
+        <div class="buttons">
+            <button type="button" id="pause">Pause film</button>
+            <a class="signin" href="{{ url_for(next_page) }}">{{ 'Open my page' if logged_in else 'Sign in' }}</a>
+        </div>
+    </div>
+</main>
+
+<script>
+    // The words come from Python (app.py). This shows the right one for the film time.
+    const CAPTIONS = {{ captions | tojson }};
+    const caption = document.getElementById("caption"), pauseButton = document.getElementById("pause");
+    window.showCaption = function (t) {
+        let text = "";
+        for (const c of CAPTIONS) if (t >= c.start && t < c.end) text = c.text;
+        if (text) caption.textContent = text;
+        caption.classList.toggle("on", text !== "");
+    };
+    // No internet or no 3D support: show the 3D background of the other pages instead
+    function useBackground() {
+        const film = document.getElementById("film");
+        if (window.film.play || film.hidden) return;
+        film.hidden = pauseButton.hidden = caption.hidden = true;
+        const canvas = document.createElement("canvas"), script = document.createElement("script");
+        canvas.id = "bg3d";
+        document.body.prepend(canvas);
+        script.src = "{{ url_for('static', filename='bg3d.js') }}";
+        document.body.append(script);
+    }
+    window.addEventListener("error", useBackground);
+    function label() { pauseButton.textContent = window.film.play && !film.playing ? "Play film" : "Pause film"; }
+    pauseButton.addEventListener("click", function () {
+        if (!window.film.play) return;
+        if (film.playing) film.pause(); else film.play();
+        label();
+    });
+    window.addEventListener("load", label);
+</script>
+<script type="module" src="{{ url_for('static', filename='opening3d.js') }}" onerror="useBackground()"></script>
+</body>
+</html>

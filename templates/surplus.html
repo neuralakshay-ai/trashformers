@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Recurring Surplus{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">Patterns</div>
+        <h2>Recurring Surplus</h2>
+    </div>
+    <a class="button gold" href="{{ url_for('donations') }}">🤝 Plan a donation</a>
+</div>
+
+<div class="callout">
+    ♻ A surplus day is a day when more than <b>{{ surplus_percent }}%</b> of the prepared food was not served.
+    An item is listed here when at least <b>{{ recurring_percent }}%</b> of its days are surplus days.
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Items to prepare less of, or plan donations for</h3>
+    <table>
+        <tr>
+            <th>Item</th><th>Category</th><th class="num">Surplus days</th>
+            <th class="num">Average leftover (kg)</th><th class="num">Total leftover (kg)</th>
+            <th class="num">Total edible (kg)</th>
+        </tr>
+        {% for item in items %}
+        <tr>
+            <td><b>{{ item.item_name }}</b></td>
+            <td><span class="pill">{{ item.category }}</span></td>
+            <td class="num"><span class="pill warn">{{ item.surplus_days }} of {{ item.total_days }} ({{ item.surplus_share }}%)</span></td>
+            <td class="num">{{ item.avg_leftover }}</td>
+            <td class="num t-red">{{ item.total_leftover }}</td>
+            <td class="num t-green">{{ item.total_edible }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No recurring surplus found.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="box">
+    <h3><span class="dot"></span>Category-wise leftover (kg)</h3>
+    <table>
+        <tr><th>Category</th><th class="num">Leftover</th><th class="num">Edible part</th></tr>
+        {% for row in by_category %}
+        <tr>
+            <td><span class="pill">{{ row.category }}</span></td>
+            <td class="num t-red">{{ row.leftover }}</td>
+            <td class="num t-green">{{ row.edible }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="empty">No records yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

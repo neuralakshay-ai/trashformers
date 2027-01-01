@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Records{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">History</div>
+        <h2>Food Records</h2>
+    </div>
+    <a class="button" href="{{ url_for('add_record') }}">＋ Add record</a>
+</div>
+
+<form method="get" class="box row">
+    <label>From <input type="date" name="from_date" value="{{ from_date }}"></label>
+    <label>To <input type="date" name="to_date" value="{{ to_date }}"></label>
+    <label>Category
+        <select name="category_id">
+            <option value="">All</option>
+            {% for c in categories %}
+            <option value="{{ c.category_id }}" {% if category_id == c.category_id|string %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit">Filter</button>
+    <a class="button ghost" href="{{ url_for('records') }}">Clear</a>
+</form>
+
+<div class="box">
+    <table>
+        <tr>
+            <th>Date</th><th>Item</th><th>Category</th>
+            <th class="num">Prepared</th><th class="num">Served</th>
+            <th class="num">Discarded</th><th class="num">Surplus</th><th>Action</th>
+        </tr>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.record_date.strftime('%d-%m-%Y') }}</td>
+            <td><b>{{ row.item_name }}</b></td>
+            <td><span class="pill">{{ row.category }}</span></td>
+            <td class="num">{{ row.prepared_qty }}</td>
+            <td class="num">{{ row.served_qty }}</td>
+            <td class="num t-red">{{ row.discarded_qty }}</td>
+            <td class="num t-green">{{ row.surplus }}</td>
+            <td class="actions">
+                <a class="link-btn" href="{{ url_for('edit_record', record_id=row.record_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_record', record_id=row.record_id) }}"
+                      onsubmit="return confirm('Delete this record?')">
+                    <button type="submit" class="delete">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">No records found.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
